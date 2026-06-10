@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Schedules{% endblock %}
+{% block breadcrumb %}Schedules{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Travel Schedules</h1>
+    <p class="page-subtitle">Trip itineraries and status tracking</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('schedules.add') }}" class="btn btn-primary btn-glow">
+      <i class="fas fa-plus me-2"></i>Create Schedule
+    </a>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('schedules.index') }}" class="search-filter-bar">
+  <div style="flex:1; min-width:250px;">
+    <input type="text" name="q" class="form-control" placeholder="Search by title or customer..." value="{{ q }}">
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Search</button>
+  {% if q %}
+  <a href="{{ url_for('schedules.index') }}" class="btn btn-outline-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<div class="row g-4">
+  {% for s, c in schedules.items %}
+  <div class="col-xl-6">
+    <div class="card-glass h-100">
+      <div class="card-glass-header d-flex justify-content-between align-items-start">
+        <div>
+          <h5 class="fw-bold mb-1">{{ s.title }}</h5>
+          <div class="text-muted small"><i class="fas fa-user me-1"></i>{{ c.name }} | Booking: <span class="mono">{{ s.booking_id }}</span></div>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-xs dropdown-toggle badge-status badge-{{ s.status_color }}" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border:none">
+            {{ s.status }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-dark shadow-sm">
+            {% for st in statuses %}
+            <li>
+              <form action="{{ url_for('schedules.update_status', sid=s.id, new_status=st) }}" method="POST">
+                <button type="submit" class="dropdown-item {% if s.status == st %}active{% endif %}">{{ st }}</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="card-glass-body">
+        <div class="row mb-3">
+          <div class="col-sm-6">
+            <div class="text-muted small text-uppercase">Departure</div>
+            <div class="fw-600"><i class="fas fa-plane-departure me-2 text-primary"></i>{{ s.dep_from }}</div>
+            <div class="small text-muted">{{ s.dep_date }}</div>
+          </div>
+          <div class="col-sm-6 mt-3 mt-sm-0">
+            <div class="text-muted small text-uppercase">Arrival/Return</div>
+            <div class="fw-600"><i class="fas fa-map-marker-alt me-2 text-danger"></i>{{ s.arr_at or 'TBD' }}</div>
+            <div class="small text-muted">{{ s.return_date or 'One-way' }}</div>
+          </div>
+        </div>
+        {% if s.guide %}
+        <div class="mb-3 p-2 rounded" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border)">
+          <div class="small text-muted mb-1"><i class="fas fa-user-tie me-1"></i>Guide Assigned:</div>
+          <div class="fw-500">{{ s.guide }} <span class="text-muted small ms-2"><i class="fas fa-phone me-1"></i>{{ s.guide_contact }}</span></div>
+        </div>
+        {% endif %}
+        {% if s.activities %}
+        <div class="small text-muted mb-1">Activities:</div>
+        <p class="small mb-0">{{ s.activities }}</p>
+        {% endif %}
+      </div>
+      <div class="card-glass-body border-top border-secondary py-2 text-end">
+        <form action="{{ url_for('schedules.delete', sid=s.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete schedule?');">
+          <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-center text-muted py-5">No schedules found.</div>
+  {% endfor %}
+</div>
+
+{% if schedules.pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% for p in range(1, schedules.pages + 1) %}
+      <li class="page-item {{ 'active' if p == schedules.page else '' }}"><a class="page-link" href="{{ url_for('schedules.index', page=p, q=q) }}">{{ p }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

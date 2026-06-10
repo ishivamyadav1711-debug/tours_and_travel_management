@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Invoice - {{ payment.id }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <style>
+    body { background: #0F172A; padding: 40px 20px; }
+    @media print {
+      body { background: white; padding: 0; }
+      .btn-print { display: none !important; }
+      .invoice-container { border: none !important; box-shadow: none !important; color: black; }
+      * { color: black !important; }
+      .invoice-header { background: #f8f9fa !important; color: black !important; border-bottom: 2px solid #dee2e6; }
+      .invoice-header * { color: black !important; }
+      .text-muted { color: #6c757d !important; }
+      .invoice-total { background: #e9ecef !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="invoice-container shadow-lg">
+  <div class="invoice-header d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="invoice-title mb-0">Yatra<span class="text-light opacity-75">Verse</span></h1>
+      <p class="mb-0 opacity-75 mt-1">Enterprise Travel Solutions</p>
+    </div>
+    <div class="text-end">
+      <h3 class="mb-1 fw-800 text-uppercase">Tax Invoice</h3>
+      <div class="opacity-75">#{{ payment.ref }}</div>
+    </div>
+  </div>
+
+  <div class="invoice-body">
+    <div class="row mb-5">
+      <div class="col-sm-6">
+        <div class="text-muted text-uppercase small fw-bold mb-2">Billed To</div>
+        <h5 class="fw-bold mb-1">{{ payment.customer.name }}</h5>
+        <div>{{ payment.customer.address or 'No address provided' }}</div>
+        <div>{{ payment.customer.email }}</div>
+        <div>{{ payment.customer.phone }}</div>
+      </div>
+      <div class="col-sm-6 text-sm-end mt-4 mt-sm-0">
+        <div class="text-muted text-uppercase small fw-bold mb-2">Payment Details</div>
+        <div><strong>Receipt ID:</strong> <span class="mono">{{ payment.id }}</span></div>
+        <div><strong>Date:</strong> {{ payment.paid_at.strftime('%d %b %Y, %H:%M') }}</div>
+        <div><strong>Method:</strong> {{ payment.method }}</div>
+        <div><strong>Status:</strong> <span class="badge-status badge-{{ payment.status_color }}">{{ payment.status }}</span></div>
+      </div>
+    </div>
+
+    <table class="table mb-5">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th class="text-end">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <strong>Booking Reference: {{ payment.booking_id }}</strong><br>
+            <span class="text-muted small">Tour Package / Custom Trip</span>
+          </td>
+          <td class="text-end">₹{{ "{:,.2f}".format(payment.amount) }}</td>
+        </tr>
+        <tr>
+          <td><span class="text-muted">Discount Applied</span></td>
+          <td class="text-end text-danger">-₹{{ "{:,.2f}".format(payment.discount) }}</td>
+        </tr>
+        <tr>
+          <td><span class="text-muted">Taxes Applied</span></td>
+          <td class="text-end">₹{{ "{:,.2f}".format(payment.tax) }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="row justify-content-end">
+      <div class="col-md-6 col-lg-5">
+        <div class="invoice-total d-flex justify-content-between align-items-center">
+          <div class="fw-bold text-uppercase">Net Total</div>
+          <div class="invoice-total-num">₹{{ "{:,.2f}".format(payment.net) }}</div>
+        </div>
+        {% if payment.status == 'Refunded' %}
+        <div class="text-danger text-end mt-2 fw-bold">REFUNDED ON {{ payment.refund_date.strftime('%d %b %Y') }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="mt-5 text-center text-muted small">
+      <hr>
+      <p class="mb-0">Thank you for traveling with YatraVerse.</p>
+      <p>For support, contact billing@yatraverse.com</p>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mt-4 btn-print">
+  <button class="btn btn-primary btn-glow px-4 py-2" onclick="window.print()">
+    <i class="fas fa-print me-2"></i>Print Invoice
+  </button>
+  <button class="btn btn-outline-secondary ms-2 px-4 py-2" onclick="window.close()">Close</button>
+</div>
+
+</body>
+</html>

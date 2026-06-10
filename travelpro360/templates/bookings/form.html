@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Booking{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bookings.index') }}" class="text-decoration-none text-muted">Bookings</a> / {{ action }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-9 col-lg-11">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h5 class="card-glass-title"><i class="fas fa-calendar-check me-2 text-primary"></i>{{ action }} Booking</h5>
+      </div>
+      <div class="card-glass-body">
+        <form method="POST">
+          <div class="row g-4">
+            <div class="col-md-6">
+              <label class="form-label">Customer *</label>
+              <select name="customer_id" class="form-select" required>
+                <option value="">Select Customer...</option>
+                {% for c in customers %}
+                <option value="{{ c.id }}">{{ c.name }} ({{ c.id }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Package (Optional)</label>
+              <select name="package_id" class="form-select" id="packageSelect" onchange="calcFare()">
+                <option value="">None / Custom</option>
+                {% for p in packages %}
+                <option value="{{ p.id }}">{{ p.name }} - ₹{{ p.price }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Hotel (Optional)</label>
+              <select name="hotel_id" class="form-select">
+                <option value="">None</option>
+                {% for h in hotels %}
+                <option value="{{ h.id }}">{{ h.name }} ({{ h.location }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Transport (Optional)</label>
+              <select name="transport_id" class="form-select">
+                <option value="">None</option>
+                {% for t in transports %}
+                <option value="{{ t.id }}">{{ t.type }} - {{ t.operator }} ({{ t.route }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Travel Date *</label>
+              <input type="date" name="travel_date" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Return Date</label>
+              <input type="date" name="return_date" class="form-control">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Persons *</label>
+              <input type="number" name="persons" id="persons" class="form-control" min="1" value="1" required onchange="calcFare()">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Total Amount (₹) *</label>
+              <input type="number" step="0.01" name="amount" id="amount" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <input type="text" class="form-control" value="Pending (Awaiting Approval)" disabled>
+              <input type="hidden" name="status" value="Pending">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Notes / Special Requests</label>
+              <textarea name="notes" class="form-control" rows="1"></textarea>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-top border-secondary d-flex justify-content-between align-items-center">
+            <span class="text-info fs-7" id="calcMsg"></span>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('bookings.index') }}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Create Booking</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function calcFare() {
+  const pid = document.getElementById('packageSelect').value;
+  const p   = document.getElementById('persons').value;
+  if(!pid) return;
+  try {
+    const res = await fetch(`/api/fare-calc?package_id=${pid}&persons=${p}`);
+    const data = await res.json();
+    if(data.total) {
+      document.getElementById('amount').value = data.total;
+      document.getElementById('calcMsg').innerHTML = `<i class="fas fa-calculator me-1"></i>Auto-calculated (Base: ₹${data.base}, Tax: ₹${data.tax})`;
+    }
+  } catch(e) { console.error(e); }
+}
+</script>
+{% endblock %}

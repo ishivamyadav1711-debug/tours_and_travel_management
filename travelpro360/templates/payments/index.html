@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block breadcrumb %}Payments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Payment Gateway</h1>
+    <p class="page-subtitle">Process transactions and view revenue</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('payments.add') }}" class="btn btn-primary btn-glow">
+      <i class="fas fa-plus me-2"></i>Process Payment
+    </a>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="mini-stat bg-card border-primary">
+      <div class="mini-stat-left bg-primary-soft"><i class="fas fa-rupee-sign text-primary"></i></div>
+      <div><div class="mini-num text-primary">₹{{ "{:,.0f}".format(total_revenue) }}</div><div class="mini-lbl">Net Collected</div></div>
+    </div>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('payments.index') }}" class="search-filter-bar">
+  <div style="flex:1; min-width:250px;">
+    <input type="text" name="q" class="form-control" placeholder="Search by TXN ID or Customer..." value="{{ q }}">
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Search</button>
+  {% if q %}
+  <a href="{{ url_for('payments.index') }}" class="btn btn-outline-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card-glass">
+  <div class="card-glass-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-borderless mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Txn ID / Ref</th>
+            <th>Booking & Customer</th>
+            <th>Amount (Net)</th>
+            <th>Method</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p, c in payments.items %}
+          <tr>
+            <td>
+              <div class="mono fw-600">{{ p.id }}</div>
+              <div class="small text-muted"><i class="fas fa-receipt me-1"></i>{{ p.ref }}</div>
+            </td>
+            <td>
+              <div class="fw-500">{{ c.name }}</div>
+              <div class="small text-muted"><i class="fas fa-link me-1"></i>{{ p.booking_id }}</div>
+            </td>
+            <td>
+              <div class="fw-700 text-success">₹{{ "{:,.0f}".format(p.net) }}</div>
+              {% if p.discount > 0 %}<div class="small text-warning">-₹{{ "{:,.0f}".format(p.discount) }} Dis</div>{% endif %}
+            </td>
+            <td><span class="badge-pill bg-primary-soft text-primary">{{ p.method }}</span></td>
+            <td><div class="small">{{ p.paid_at.strftime('%Y-%m-%d %H:%M') }}</div></td>
+            <td><span class="badge-status badge-{{ p.status_color }}">{{ p.status }}</span></td>
+            <td class="text-end">
+              <a href="{{ url_for('payments.invoice', pid=p.id) }}" target="_blank" class="btn btn-xs btn-outline-info" title="Invoice"><i class="fas fa-file-invoice"></i></a>
+              {% if p.status == 'Completed' %}
+              <form action="{{ url_for('payments.refund', pid=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Process refund for this payment?');">
+                <button type="submit" class="btn btn-xs btn-outline-warning" title="Refund"><i class="fas fa-undo"></i></button>
+              </form>
+              {% endif %}
+              <form action="{{ url_for('payments.delete', pid=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete payment record?');">
+                <button type="submit" class="btn btn-xs btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No payments found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if payments.pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    <li class="page-item {{ 'disabled' if not payments.has_prev else '' }}">
+      <a class="page-link" href="{{ url_for('payments.index', page=payments.prev_num, q=q) }}"><i class="fas fa-chevron-left"></i></a>
+    </li>
+    {% for page_num in range(1, payments.pages + 1) %}
+      <li class="page-item {{ 'active' if page_num == payments.page else '' }}">
+        <a class="page-link" href="{{ url_for('payments.index', page=page_num, q=q) }}">{{ page_num }}</a>
+      </li>
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not payments.has_next else '' }}">
+      <a class="page-link" href="{{ url_for('payments.index', page=payments.next_num, q=q) }}"><i class="fas fa-chevron-right"></i></a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Process Payment{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('payments.index') }}" class="text-decoration-none text-muted">Payments</a> / Process{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-6 col-lg-8">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h5 class="card-glass-title"><i class="fas fa-credit-card me-2 text-primary"></i>Process Payment</h5>
+      </div>
+      <div class="card-glass-body">
+        <form method="POST">
+          <div class="row g-4">
+            <div class="col-12">
+              <label class="form-label">Select Confirmed Booking *</label>
+              <select name="booking_id" class="form-select" required>
+                <option value="">Select Booking...</option>
+                {% for b in bookings %}
+                <option value="{{ b.id }}">[{{ b.id }}] {{ b.customer.name }} - ₹{{ b.amount }} ({{ b.travel_date }})</option>
+                {% endfor %}
+              </select>
+              <div class="form-text text-muted">Only confirmed bookings awaiting payment are shown.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Amount (₹) *</label>
+              <input type="number" step="0.01" name="amount" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Discount Applied (₹)</label>
+              <input type="number" step="0.01" name="discount" class="form-control" value="0">
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Payment Method *</label>
+              <select name="method" class="form-select" required>
+                {% for m in methods %}
+                <option value="{{ m }}">{{ m }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Internal Notes</label>
+              <textarea name="notes" class="form-control" rows="2" placeholder="Cheque number, transaction ID etc..."></textarea>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-top border-secondary d-flex justify-content-end gap-2">
+            <a href="{{ url_for('payments.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-success"><i class="fas fa-check-circle me-2"></i>Process Payment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

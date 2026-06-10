@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Executive Dashboard</h1>
+    <p class="page-subtitle">Real-time overview of your travel business performance</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('bookings.add') }}" class="btn btn-primary btn-glow">
+      <i class="fas fa-plus me-2"></i>New Booking
+    </a>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-outline-secondary ms-2">
+      <i class="fas fa-chart-bar me-2"></i>Reports
+    </a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-card-primary" onclick="location.href='{{ url_for('customers.index') }}'">
+      <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+      <div class="stat-card-body">
+        <div class="stat-number" data-count="{{ total_customers }}">0</div>
+        <div class="stat-label">Total Customers</div>
+        <div class="stat-trend up"><i class="fas fa-arrow-up"></i> 12.5% this month</div>
+      </div>
+      <div class="stat-card-wave"></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-card-success" onclick="location.href='{{ url_for('packages.index') }}'">
+      <div class="stat-card-icon"><i class="fas fa-map-marked-alt"></i></div>
+      <div class="stat-card-body">
+        <div class="stat-number" data-count="{{ total_packages }}">0</div>
+        <div class="stat-label">Active Packages</div>
+        <div class="stat-trend up"><i class="fas fa-arrow-up"></i> 8 new this month</div>
+      </div>
+      <div class="stat-card-wave"></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-card-warning" onclick="location.href='{{ url_for('bookings.index') }}'">
+      <div class="stat-card-icon"><i class="fas fa-calendar-check"></i></div>
+      <div class="stat-card-body">
+        <div class="stat-number" data-count="{{ total_bookings }}">0</div>
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-trend up"><i class="fas fa-arrow-up"></i> {{ confirmed }} confirmed</div>
+      </div>
+      <div class="stat-card-wave"></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-card-info" onclick="location.href='{{ url_for('payments.index') }}'">
+      <div class="stat-card-icon"><i class="fas fa-rupee-sign"></i></div>
+      <div class="stat-card-body">
+        <div class="stat-number">₹{{ "{:,.0f}".format(total_revenue) }}</div>
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-trend up"><i class="fas fa-arrow-up"></i> 24.3% growth</div>
+      </div>
+      <div class="stat-card-wave"></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="row g-4 mb-4">
+  <!-- Customers -->
+  <div class="col-xl-3 col-md-6">
+    <div class="mini-stat bg-card border-primary h-100">
+      <div class="mini-stat-left bg-primary-soft"><i class="fas fa-users text-primary"></i></div>
+      <div><div class="mini-num text-primary">{{ total_customers }}</div><div class="mini-lbl">Customers</div></div>
+    </div>
+  </div>
+  <!-- Bookings -->
+  <div class="col-xl-3 col-md-6">
+    <div class="mini-stat bg-card border-success h-100">
+      <div class="mini-stat-left bg-success-soft"><i class="fas fa-calendar-check text-success"></i></div>
+      <div><div class="mini-num text-success">{{ total_bookings }}</div><div class="mini-lbl">Total Bookings</div></div>
+    </div>
+  </div>
+  <!-- Active Tours -->
+  <div class="col-xl-3 col-md-6">
+    <div class="mini-stat bg-card border-info h-100">
+      <div class="mini-stat-left bg-info-soft"><i class="fas fa-route text-info"></i></div>
+      <div><div class="mini-num text-info">{{ active_tours }}</div><div class="mini-lbl">Active Tours</div></div>
+    </div>
+  </div>
+  <!-- Guides -->
+  <div class="col-xl-3 col-md-6">
+    <div class="mini-stat bg-card border-warning h-100">
+      <div class="mini-stat-left bg-warning-soft"><i class="fas fa-user-tie text-warning"></i></div>
+      <div><div class="mini-num text-warning">{{ total_guides }}</div><div class="mini-lbl">Registered Guides</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-12">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h6 class="card-glass-title"><i class="fas fa-chart-line me-2 text-primary"></i>Revenue Trend (6 Months)</h6>
+        <div class="card-actions">
+          <span class="badge-pill bg-primary-soft text-primary">Monthly</span>
+        </div>
+      </div>
+      <div class="card-glass-body">
+        <canvas id="revenueChart" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-6">
+    <div class="card-glass h-100">
+      <div class="card-glass-header">
+        <h6 class="card-glass-title"><i class="fas fa-route me-2 text-success"></i>Tour Popularity</h6>
+      </div>
+      <div class="card-glass-body d-flex align-items-center justify-content-center" style="height: 300px;">
+        <canvas id="tourPopularityChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card-glass h-100">
+      <div class="card-glass-header">
+        <h6 class="card-glass-title"><i class="fas fa-chart-donut me-2 text-info"></i>Booking Status</h6>
+      </div>
+      <div class="card-glass-body d-flex align-items-center justify-content-center" style="height: 300px;">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h6 class="card-glass-title"><i class="fas fa-list me-2 text-warning"></i>Recent Bookings</h6>
+        <a href="{{ url_for('bookings.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-glass-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-borderless mb-0">
+            <thead>
+              <tr>
+                <th>Booking ID</th><th>Customer</th><th>Package</th>
+                <th>Amount</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b, c, p in recent_bookings %}
+              <tr>
+                <td><span class="mono">{{ b.id }}</span></td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar-xs">{{ c.name[0] }}</div>
+                    <span>{{ c.name }}</span>
+                  </div>
+                </td>
+                <td>{{ p.name[:22] if p else '—' }}{{ '…' if p and p.name|length > 22 else '' }}</td>
+                <td class="fw-600">₹{{ "{:,.0f}".format(b.amount) }}</td>
+                <td><span class="badge-status badge-{{ b.status_color }}">{{ b.status }}</span></td>
+                <td>
+                  <a href="{{ url_for('bookings.index') }}" class="btn btn-xs btn-outline-primary">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No bookings yet</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-glass h-100">
+      <div class="card-glass-header d-flex justify-content-between align-items-center">
+        <h5 class="card-glass-title"><i class="fas fa-history text-primary me-2"></i>Activity Timeline</h5>
+      </div>
+      <div class="card-glass-body p-0">
+        <div class="list-group list-group-flush bg-transparent">
+          {% for log in activity_logs %}
+          <div class="list-group-item bg-transparent border-secondary border-bottom py-3">
+            <div class="d-flex w-100 justify-content-between mb-1">
+              <h6 class="mb-0 fw-bold text-light">{{ log.action }}</h6>
+              <small class="text-muted"><i class="far fa-clock me-1"></i>{{ log.timestamp.strftime('%H:%M, %d %b') }}</small>
+            </div>
+            <p class="mb-0 text-muted small">{{ log.description }}</p>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted">No recent activity</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const revenueData = {{ monthly_revenue | tojson }};
+const bookingData = {{ booking_trend  | tojson }};
+
+document.querySelectorAll('.stat-number[data-count]').forEach(el => {
+  const target = parseInt(el.dataset.count);
+  let current = 0;
+  const step = Math.ceil(target / 40);
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current.toLocaleString();
+    if (current >= target) clearInterval(timer);
+  }, 30);
+});
+
+const revCtx = document.getElementById('revenueChart').getContext('2d');
+new Chart(revCtx, {
+  type: 'line',
+  data: {
+    labels: revenueData.labels,
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: revenueData.data,
+      borderColor: '#06B6D4',
+      backgroundColor: 'rgba(6,182,212,0.08)',
+      borderWidth: 2.5,
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#06B6D4',
+      pointRadius: 4,
+      pointHoverRadius: 7,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1E293B',
+        titleColor: '#94A3B8',
+        bodyColor: '#F8FAFC',
+        callbacks: { label: ctx => ' ₹' + ctx.parsed.y.toLocaleString() }
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748B' }},
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748B',
+           callback: v => '₹' + (v/1000).toFixed(0) + 'K' }}
+    }
+  }
+});
+
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+new Chart(statusCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Confirmed', 'Pending', 'Cancelled', 'Completed'],
+    datasets: [{
+      data: [{{ confirmed }}, {{ pending }}, {{ cancelled }}, {{ completed }}],
+      backgroundColor: ['#10B981','#F59E0B','#EF4444','#06B6D4'],
+      borderWidth: 0,
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '72%',
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#94A3B8', padding: 16, usePointStyle: true }},
+      tooltip: { backgroundColor: '#1E293B', bodyColor: '#F8FAFC' }
+    }
+  }
+});
+
+const popCtx = document.getElementById('tourPopularityChart').getContext('2d');
+new Chart(popCtx, {
+  type: 'doughnut',
+  data: {
+    labels: {{ tour_popularity_labels | tojson | safe }},
+    datasets: [{
+      data: {{ tour_popularity_data | tojson | safe }},
+      backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4'],
+      borderWidth: 0,
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '72%',
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#94A3B8', padding: 16, usePointStyle: true }},
+      tooltip: { backgroundColor: '#1E293B', bodyColor: '#F8FAFC' }
+    }
+  }
+});
+</script>
+{% endblock %}

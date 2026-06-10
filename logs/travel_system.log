@@ -1,0 +1,6 @@
+2026-06-10 18:49:39,729 [INFO] ▶ Starting  : Get All Customers | args=('',)
+2026-06-10 18:49:39,736 [INFO] ✔ Completed : Get All Customers
+2026-06-10 18:49:39,738 [INFO] ▶ Starting  : Get All Customers | args=('',)
+2026-06-10 18:49:39,740 [INFO] ✔ Completed : Get All Customers
+2026-06-10 18:49:49,864 [INFO] ▶ Starting  : Generate Booking Report | args=()
+2026-06-10 18:49:49,866 [INFO] ✔ Completed : Generate Booking Report

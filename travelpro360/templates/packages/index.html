@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Packages{% endblock %}
+{% block breadcrumb %}Packages{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Tour Packages</h1>
+    <p class="page-subtitle">Manage catalog and availability</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('packages.add') }}" class="btn btn-primary btn-glow">
+      <i class="fas fa-plus me-2"></i>New Package
+    </a>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('packages.index') }}" class="search-filter-bar">
+  <div style="flex:1; min-width:250px;">
+    <input type="text" name="q" class="form-control" placeholder="Search packages..." value="{{ q }}">
+  </div>
+  <div style="width:200px;">
+    <select name="cat" class="form-select">
+      <option value="">All Categories</option>
+      {% for c in categories %}
+      <option value="{{ c }}" {% if c == cat %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Filter</button>
+  {% if q or cat %}
+  <a href="{{ url_for('packages.index') }}" class="btn btn-outline-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<div class="row g-4">
+  {% for p in packages.items %}
+  <div class="col-xl-4 col-md-6">
+    <div class="pkg-card">
+      <div class="pkg-card-img" style="background-image: url('{{ p.image_url or '' }}'); background-size: cover; background-position: center; position:relative;">
+        {% if p.discount > 0 %}<div style="position:absolute; top:12px; right:12px;" class="badge-status badge-warning"><i class="fas fa-tag me-1"></i>{{ p.discount }}% OFF</div>{% endif %}
+        {% if not p.is_active %}<div style="position:absolute; top:12px; left:12px;" class="badge-status badge-danger">Inactive</div>{% endif %}
+      </div>
+      <div class="pkg-card-body">
+        <h5 class="pkg-card-title">{{ p.name }}</h5>
+        <div class="pkg-card-dest"><i class="fas fa-map-marker-alt me-1 text-danger"></i>{{ p.destination }}</div>
+        <div class="pkg-card-meta">
+          <div class="pkg-meta-item"><i class="fas fa-clock"></i>{{ p.duration }} Days</div>
+          <div class="pkg-meta-item"><i class="fas fa-users"></i>{{ p.seats_left }} Left</div>
+          <div class="pkg-meta-item"><i class="fas fa-layer-group"></i>{{ p.category }}</div>
+        </div>
+        <div class="d-flex align-items-end justify-content-between mt-3">
+          <div>
+            {% if p.discount > 0 %}
+            <div class="text-muted text-decoration-line-through small">₹{{ "{:,.0f}".format(p.price) }}</div>
+            {% endif %}
+            <div class="pkg-card-price">₹{{ "{:,.0f}".format(p.final_price()) }} <span class="fs-6 text-muted fw-normal">/ pp</span></div>
+          </div>
+          <div>
+            <a href="{{ url_for('packages.edit', pid=p.id) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
+            <form action="{{ url_for('packages.delete', pid=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete package?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-center text-muted py-5">No packages found.</div>
+  {% endfor %}
+</div>
+
+{% if packages.pages > 1 %}
+<nav class="mt-5">
+  <ul class="pagination justify-content-center">
+    <li class="page-item {{ 'disabled' if not packages.has_prev else '' }}">
+      <a class="page-link" href="{{ url_for('packages.index', page=packages.prev_num, q=q, cat=cat) }}"><i class="fas fa-chevron-left"></i></a>
+    </li>
+    {% for p in packages.iter_pages() %}
+      {% if p %}
+        <li class="page-item {{ 'active' if p == packages.page else '' }}">
+          <a class="page-link" href="{{ url_for('packages.index', page=p, q=q, cat=cat) }}">{{ p }}</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">...</span></li>
+      {% endif %}
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not packages.has_next else '' }}">
+      <a class="page-link" href="{{ url_for('packages.index', page=packages.next_num, q=q, cat=cat) }}"><i class="fas fa-chevron-right"></i></a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

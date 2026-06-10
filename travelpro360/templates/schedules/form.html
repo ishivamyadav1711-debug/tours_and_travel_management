@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Schedule{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('schedules.index') }}" class="text-decoration-none text-muted">Schedules</a> / {{ action }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-8 col-lg-10">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h5 class="card-glass-title"><i class="fas fa-route me-2 text-primary"></i>{{ action }} Schedule</h5>
+      </div>
+      <div class="card-glass-body">
+        <form method="POST">
+          <div class="row g-4">
+            <div class="col-12">
+              <label class="form-label">Link to Booking *</label>
+              <select name="booking_id" class="form-select" required>
+                <option value="">Select Booking...</option>
+                {% for b in bookings %}
+                <option value="{{ b.id }}">[{{ b.id }}] {{ b.customer.name }} ({{ b.travel_date }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Itinerary Title *</label>
+              <input type="text" name="title" class="form-control" placeholder="E.g., 5-Day Kerala Trip" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Departure From *</label>
+              <input type="text" name="dep_from" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Departure Date *</label>
+              <input type="date" name="dep_date" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                {% for s in statuses %}
+                <option value="{{ s }}">{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Arrival At</label>
+              <input type="text" name="arr_at" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Return Date</label>
+              <input type="date" name="return_date" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Tour Guide Name</label>
+              <input type="text" name="guide" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Guide Contact</label>
+              <input type="text" name="guide_contact" class="form-control">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Activities / Daily Plan</label>
+              <textarea name="activities" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Internal Notes</label>
+              <textarea name="notes" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-top border-secondary d-flex justify-content-end gap-2">
+            <a href="{{ url_for('schedules.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Schedule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

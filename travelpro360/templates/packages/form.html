@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Package{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('packages.index') }}" class="text-decoration-none text-muted">Packages</a> / {{ action }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-9 col-lg-11">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h5 class="card-glass-title"><i class="fas fa-box-open me-2 text-primary"></i>{{ action }} Package</h5>
+      </div>
+      <div class="card-glass-body">
+        <form method="POST">
+          <div class="row g-4">
+            <div class="col-md-8">
+              <label class="form-label">Package Name *</label>
+              <input type="text" name="name" class="form-control" value="{{ package.name if package else '' }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Category *</label>
+              <select name="category" class="form-select" required>
+                {% for c in categories %}
+                <option value="{{ c }}" {% if package and package.category == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Destination *</label>
+              <input type="text" name="destination" class="form-control" value="{{ package.destination if package else '' }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Duration (Days) *</label>
+              <input type="number" name="duration" class="form-control" min="1" value="{{ package.duration if package else 1 }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Price (₹) *</label>
+              <input type="number" step="0.01" name="price" class="form-control" value="{{ package.price if package else 0 }}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea name="description" class="form-control" rows="3">{{ package.description if package else '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Inclusions (comma separated)</label>
+              <textarea name="inclusions" class="form-control" rows="2">{{ package.inclusions if package else '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Exclusions (comma separated)</label>
+              <textarea name="exclusions" class="form-control" rows="2">{{ package.exclusions if package else '' }}</textarea>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Max Capacity</label>
+              <input type="number" name="max_capacity" class="form-control" value="{{ package.max_capacity if package else 20 }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Discount (%)</label>
+              <input type="number" step="0.1" name="discount" class="form-control" value="{{ package.discount if package else 0 }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Image URL</label>
+              <input type="url" name="image_url" class="form-control" value="{{ package.image_url if package else '' }}" placeholder="https://...">
+            </div>
+            <div class="col-12 d-flex gap-4">
+              <div class="form-check form-switch">
+                <input type="checkbox" class="form-check-input" name="seasonal" id="seasonal" value="1" {% if package and package.seasonal %}checked{% endif %}>
+                <label class="form-check-label" for="seasonal">Seasonal Offer</label>
+              </div>
+              <div class="form-check form-switch">
+                <input type="checkbox" class="form-check-input" name="is_active" id="is_active" value="1" {% if not package or package.is_active %}checked{% endif %}>
+                <label class="form-check-label" for="is_active">Active Package</label>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-top border-secondary d-flex gap-2 justify-content-end">
+            <a href="{{ url_for('packages.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Package</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

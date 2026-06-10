@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In — YatraVerse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body class="login-body">
+
+<div class="login-bg">
+  <div class="login-blob blob-1"></div>
+  <div class="login-blob blob-2"></div>
+  <div class="login-blob blob-3"></div>
+</div>
+
+<div class="login-container">
+  <div class="login-left d-none d-lg-flex">
+    <div class="login-left-content">
+      <div class="login-brand">
+        <i class="fas fa-globe-americas fa-3x mb-3" style="color:var(--primary)"></i>
+        <h1 class="fw-800">Yatra<span style="color:var(--primary)">Verse</span></h1>
+        <p class="login-tagline">Enterprise Tour & Travel Management Platform</p>
+      </div>
+      <div class="login-features">
+        <div class="login-feature"><i class="fas fa-check-circle"></i> Full CRM & Customer Management</div>
+        <div class="login-feature"><i class="fas fa-check-circle"></i> Package & Booking Workflow</div>
+        <div class="login-feature"><i class="fas fa-check-circle"></i> Revenue Analytics & Reports</div>
+        <div class="login-feature"><i class="fas fa-check-circle"></i> Role-Based Access Control</div>
+      </div>
+      <div class="login-stats">
+        <div class="ls-item"><span class="ls-val">10K+</span><span class="ls-lbl">Bookings</span></div>
+        <div class="ls-item"><span class="ls-val">500+</span><span class="ls-lbl">Packages</span></div>
+        <div class="ls-item"><span class="ls-val">99.9%</span><span class="ls-lbl">Uptime</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <div class="login-card-header">
+        <div class="login-logo d-lg-none">
+          <i class="fas fa-globe-americas" style="color:var(--primary);font-size:2rem"></i>
+          <span class="ms-2 fw-700" style="font-size:1.4rem">YatraVerse</span>
+        </div>
+        <h2 class="login-title">Welcome back</h2>
+        <p class="login-subtitle">Sign in to your account to continue</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+          <i class="fas fa-{{ 'check-circle' if cat == 'success' else 'exclamation-circle' }} me-2"></i>{{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" class="login-form" id="loginForm">
+        <div class="form-floating mb-3">
+          <input type="email" name="email" id="email" class="form-control" placeholder="Email"
+                 value="admin@yatraverse.com" required autocomplete="email"/>
+          <label for="email"><i class="fas fa-envelope me-2"></i>Email Address</label>
+        </div>
+        <div class="form-floating mb-3 position-relative">
+          <input type="password" name="password" id="password" class="form-control" placeholder="Password"
+                 value="admin123" required autocomplete="current-password"/>
+          <label for="password"><i class="fas fa-lock me-2"></i>Password</label>
+          <button type="button" class="password-toggle" onclick="togglePassword()">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="form-check">
+            <input type="checkbox" name="remember" id="remember" class="form-check-input"/>
+            <label class="form-check-label" for="remember">Remember me</label>
+          </div>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn-login w-100" id="loginBtn">
+          <span class="btn-text"><i class="fas fa-sign-in-alt me-2"></i>Sign In</span>
+          <span class="btn-spinner d-none"><i class="fas fa-spinner fa-spin me-2"></i>Signing in...</span>
+        </button>
+      </form>
+
+      <div class="demo-creds">
+        <div class="demo-creds-title"><i class="fas fa-info-circle me-1"></i>Demo Credentials</div>
+        <div class="demo-creds-list">
+          <div class="demo-cred" onclick="fillCred('admin@yatraverse.com','admin123')">
+            <span class="badge bg-danger">Admin</span> admin@yatraverse.com / admin123
+          </div>
+          <div class="demo-cred" onclick="fillCred('agent@yatraverse.com','agent123')">
+            <span class="badge bg-info">Agent</span> agent@yatraverse.com / agent123
+          </div>
+          <div class="demo-cred" onclick="fillCred('customer@yatraverse.com','cust123')">
+            <span class="badge bg-success">Customer</span> customer@yatraverse.com / cust123
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePassword() {
+  const p = document.getElementById('password');
+  const i = document.getElementById('eyeIcon');
+  p.type = p.type === 'password' ? 'text' : 'password';
+  i.className = p.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+function fillCred(email, pwd) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pwd;
+}
+document.getElementById('loginForm').addEventListener('submit', function() {
+  document.querySelector('.btn-text').classList.add('d-none');
+  document.querySelector('.btn-spinner').classList.remove('d-none');
+});
+</script>
+</body>
+</html>

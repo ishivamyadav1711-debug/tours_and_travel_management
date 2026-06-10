@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Hotels{% endblock %}
+{% block breadcrumb %}Inventory / Hotels{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Hotels Inventory</h1>
+    <p class="page-subtitle">Manage partner hotels and room availability</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('hotels.add') }}" class="btn btn-primary btn-glow">
+      <i class="fas fa-plus me-2"></i>Add Hotel
+    </a>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('hotels.index') }}" class="search-filter-bar">
+  <div style="flex:1; min-width:250px;">
+    <input type="text" name="q" class="form-control" placeholder="Search hotels or locations..." value="{{ q }}">
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Search</button>
+  {% if q %}
+  <a href="{{ url_for('hotels.index') }}" class="btn btn-outline-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card-glass">
+  <div class="card-glass-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-borderless mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Hotel</th>
+            <th>Location</th>
+            <th>Price/Night</th>
+            <th>Rooms Available</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in hotels.items %}
+          <tr>
+            <td>
+              <div class="fw-600">{{ h.name }}</div>
+              <div class="text-warning small">{{ h.star_display }}</div>
+            </td>
+            <td><i class="fas fa-map-marker-alt text-danger me-1"></i>{{ h.location }}</td>
+            <td class="text-primary fw-600">₹{{ "{:,.0f}".format(h.price_per_night) }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="{{ 'text-success' if h.available_rooms > 10 else 'text-danger' }} fw-600">{{ h.available_rooms }}</span>
+                <span class="text-muted small">/ {{ h.total_rooms }}</span>
+                <div class="dest-bar flex-grow-1 ms-2" style="max-width:80px">
+                  <div class="dest-bar-fill" style="width:{{ h.occupancy_rate }}%; background: {{ 'var(--danger)' if h.occupancy_rate > 90 else 'var(--primary)' }}"></div>
+                </div>
+              </div>
+            </td>
+            <td class="text-end">
+              <a href="{{ url_for('hotels.edit', hid=h.id) }}" class="btn btn-xs btn-outline-secondary"><i class="fas fa-edit"></i></a>
+              <form action="{{ url_for('hotels.delete', hid=h.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete hotel?');">
+                <button type="submit" class="btn btn-xs btn-outline-danger"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No hotels found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if hotels.pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% for p in hotels.iter_pages() %}
+      {% if p %}
+        <li class="page-item {{ 'active' if p == hotels.page else '' }}"><a class="page-link" href="{{ url_for('hotels.index', page=p, q=q) }}">{{ p }}</a></li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

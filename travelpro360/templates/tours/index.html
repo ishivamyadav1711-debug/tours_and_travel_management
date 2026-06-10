@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Tour Operations{% endblock %}
+{% block breadcrumb %}Tour Operations{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h1 class="page-title"><i class="fas fa-route text-primary me-2"></i>Tour Operations</h1>
+    <p class="page-subtitle">Schedule tours and manage capacities</p>
+  </div>
+  <a href="{{ url_for('tours.add') }}" class="btn btn-primary"><i class="fas fa-calendar-plus me-2"></i>Schedule Tour</a>
+</div>
+
+<div class="card-glass border-0">
+  <div class="card-glass-body p-0">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0 custom-table">
+        <thead>
+          <tr>
+            <th>Tour ID</th>
+            <th>Package / Destination</th>
+            <th>Dates</th>
+            <th>Capacity</th>
+            <th>Assigned Guide</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tours %}
+          <tr>
+            <td><strong>{{ t.id }}</strong></td>
+            <td>{{ t.package.name if t.package else 'N/A' }}<br><small class="text-muted">{{ t.destination }}</small></td>
+            <td><i class="far fa-calendar-alt text-muted me-1"></i>{{ t.departure_date }}<br><i class="fas fa-undo text-muted me-1"></i>{{ t.return_date }}</td>
+            <td>
+              <div class="progress mt-1 mb-1" style="height: 6px; background-color: rgba(255,255,255,0.1);">
+                {% set pct = (t.occupied_seats / t.capacity * 100) if t.capacity > 0 else 0 %}
+                <div class="progress-bar bg-{{ 'danger' if pct >= 100 else 'success' }}" style="width: {{ pct }}%"></div>
+              </div>
+              <small>{{ t.occupied_seats }} / {{ t.capacity }} seats</small>
+            </td>
+            <td>
+              {% if t.assignments %}
+                {% for a in t.assignments %}
+                  <span class="badge bg-secondary"><i class="fas fa-user-tie me-1"></i>{{ a.guide.full_name }}</span><br>
+                {% endfor %}
+              {% else %}
+                <span class="text-warning small"><i class="fas fa-exclamation-triangle me-1"></i>No Guide</span>
+              {% endif %}
+            </td>
+            <td><span class="badge bg-{{ t.status_color }}">{{ t.status }}</span></td>
+            <td>
+              <div class="dropdown">
+                <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">Manage</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="{{ url_for('tours.edit', tid=t.id) }}"><i class="fas fa-edit me-2 text-primary"></i>Edit Tour</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('tours.assign_guide', tid=t.id) }}"><i class="fas fa-user-plus me-2 text-info"></i>Assign Guide</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <form action="{{ url_for('tours.update_status', tid=t.id, new_status='Ongoing') }}" method="POST">
+                      <button type="submit" class="dropdown-item"><i class="fas fa-play me-2 text-success"></i>Start Tour</button>
+                    </form>
+                  </li>
+                  <li>
+                    <form action="{{ url_for('tours.update_status', tid=t.id, new_status='Completed') }}" method="POST">
+                      <button type="submit" class="dropdown-item"><i class="fas fa-check-double me-2 text-info"></i>Mark Completed</button>
+                    </form>
+                  </li>
+                  <li>
+                    <form action="{{ url_for('tours.update_status', tid=t.id, new_status='Cancelled') }}" method="POST">
+                      <button type="submit" class="dropdown-item"><i class="fas fa-times me-2 text-danger"></i>Cancel Tour</button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No scheduled tours found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

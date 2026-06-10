@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Guide Payments{% endblock %}
+{% block breadcrumb %}Guide Payments{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h1 class="page-title"><i class="fas fa-file-invoice-dollar text-primary me-2"></i>Guide Payments</h1>
+    <p class="page-subtitle">Manage guide compensation and earnings</p>
+  </div>
+  <a href="{{ url_for('guide_payments.add') }}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Create Payment Record</a>
+</div>
+
+<div class="card-glass border-0">
+  <div class="card-glass-body p-0">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0 custom-table">
+        <thead>
+          <tr>
+            <th>Payment ID</th>
+            <th>Guide</th>
+            <th>Tour Reference</th>
+            <th>Amount</th>
+            <th>Date Processed</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <td><strong>{{ p.id }}</strong></td>
+            <td>{{ p.guide.full_name if p.guide else 'N/A' }}</td>
+            <td>{{ p.tour_id if p.tour_id else 'General Bonus / Advance' }}</td>
+            <td class="text-success fw-bold">₹{{ "%.2f"|format(p.amount) }}</td>
+            <td>{{ p.payment_date.strftime('%Y-%m-%d %H:%M') if p.payment_date else '-' }}</td>
+            <td>
+              {% set color = 'warning' if p.status == 'Pending' else ('primary' if p.status == 'Approved' else 'success') %}
+              <span class="badge bg-{{ color }}">{{ p.status }}</span>
+            </td>
+            <td>
+              <div class="dropdown">
+                <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">Manage</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  {% if p.status == "Pending" %}
+                  <li>
+                    <form action="{{ url_for('guide_payments.update_status', pid=p.id, new_status='Approved') }}" method="POST">
+                      <button type="submit" class="dropdown-item"><i class="fas fa-check me-2 text-primary"></i>Approve</button>
+                    </form>
+                  </li>
+                  {% endif %}
+                  {% if p.status in ["Pending", "Approved"] %}
+                  <li>
+                    <form action="{{ url_for('guide_payments.update_status', pid=p.id, new_status='Paid') }}" method="POST" onsubmit="return confirm('Mark as Paid? This will record the payment date.');">
+                      <button type="submit" class="dropdown-item"><i class="fas fa-money-bill-wave me-2 text-success"></i>Mark Paid</button>
+                    </form>
+                  </li>
+                  {% endif %}
+                </ul>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No payment records found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

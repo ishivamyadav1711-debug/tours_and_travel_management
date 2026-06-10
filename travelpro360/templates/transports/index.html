@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Transports{% endblock %}
+{% block breadcrumb %}Inventory / Transports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Transport Directory</h1>
+    <p class="page-subtitle">Manage flights, trains, cabs and buses</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('transports.add') }}" class="btn btn-primary btn-glow">
+      <i class="fas fa-plus me-2"></i>Add Transport
+    </a>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('transports.index') }}" class="search-filter-bar">
+  <div style="flex:1; min-width:150px;">
+    <input type="text" name="q" class="form-control" placeholder="Operator..." value="{{ q }}">
+  </div>
+  <div style="flex:1; min-width:150px;">
+    <input type="text" name="source" class="form-control" placeholder="From (e.g. Delhi)" value="{{ source }}">
+  </div>
+  <div style="flex:1; min-width:150px;">
+    <input type="text" name="destination" class="form-control" placeholder="To (e.g. Manali)" value="{{ destination }}">
+  </div>
+  <div style="width:150px;">
+    <select name="type" class="form-select">
+      <option value="">All Types</option>
+      {% for t in types %}
+      <option value="{{ t }}" {% if t == type_filter %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Filter</button>
+  {% if q or type_filter or source or destination %}
+  <a href="{{ url_for('transports.index') }}" class="btn btn-outline-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card-glass">
+  <div class="card-glass-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-borderless mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Operator</th>
+            <th>Route</th>
+            <th>Timings</th>
+            <th>Price</th>
+            <th>Seats</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transports.items %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-xs bg-primary-soft text-primary"><i class="fas {{ t.icon }}"></i></div>
+                <div>
+                  <div class="fw-600">{{ t.operator }}</div>
+                  <div class="small text-muted">{{ t.vehicle_no or 'N/A' }}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-pill bg-primary-soft text-primary">{{ t.route }}</span></td>
+            <td>
+              <div class="small"><i class="fas fa-clock text-muted me-1"></i>{{ t.dep_time or '--:--' }} - {{ t.arr_time or '--:--' }}</div>
+            </td>
+            <td class="fw-600 text-primary">₹{{ "{:,.0f}".format(t.price) }}</td>
+            <td>{{ t.available_seats }} / {{ t.total_seats }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('transports.edit', tid=t.id) }}" class="btn btn-xs btn-outline-secondary"><i class="fas fa-edit"></i></a>
+              <form action="{{ url_for('transports.delete', tid=t.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete transport?');">
+                <button type="submit" class="btn btn-xs btn-outline-danger"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No transport options found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if transports.pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% for p in transports.iter_pages() %}
+      {% if p %}
+        <li class="page-item {{ 'active' if p == transports.page else '' }}"><a class="page-link" href="{{ url_for('transports.index', page=p, q=q, type=type_filter) }}">{{ p }}</a></li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

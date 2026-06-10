@@ -1,0 +1,9 @@
+booking_id,customer_name,package_name,hotel_name,transport_type,travel_date,return_date,num_persons,total_amount,status,booking_date
+BKG001,Aarav Sharma,Golden Triangle Tour,The Grand Rajputana,Train,2026-06-25,2026-07-02,2,52400.0,Confirmed,2026-06-10 13:17:46
+BKG002,Priya Patel,Kerala Backwaters,Backwater Breeze Resort,Flight,2026-07-10,2026-07-15,2,37000.0,Confirmed,2026-06-10 13:17:46
+BKG003,Rohan Mehta,Goa Beach Holiday,Sunset Beach Resort,Flight,2026-06-20,2026-06-24,4,52000.0,Pending,2026-06-10 13:17:46
+BKG004,Sneha Iyer,Rajasthan Royal Tour,Taj Heritage Palace,Cab,2026-07-25,2026-08-04,2,87600.0,Confirmed,2026-06-10 13:17:46
+BKG005,Vikram Singh,Himalayan Adventure,Snow Valley Inn,Flight,2026-06-30,2026-07-08,3,106800.0,Confirmed,2026-06-10 13:17:46
+BKG006,Deepika Nair,Andaman Island Escape,Coral Reef Resort,Flight,2026-05-31,2026-06-06,2,58600.0,Completed,2026-06-10 13:17:46
+BKG007,Arjun Gupta,South India Temple Tour,Temple View Inn,Train,2026-06-05,2026-06-14,2,67600.0,Cancelled,2026-06-10 13:17:46
+BKG008,Kavya Reddy,Northeast Explorer,Cloud9 Mountain Lodge,Flight,2026-08-09,2026-08-21,1,50400.0,Pending,2026-06-10 13:17:46

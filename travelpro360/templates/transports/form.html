@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Transport{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('transports.index') }}" class="text-decoration-none text-muted">Transports</a> / {{ action }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-8 col-lg-10">
+    <div class="card-glass">
+      <div class="card-glass-header">
+        <h5 class="card-glass-title"><i class="fas fa-plane me-2 text-primary"></i>{{ action }} Transport</h5>
+      </div>
+      <div class="card-glass-body">
+        <form method="POST">
+          <div class="row g-4">
+            <div class="col-md-6">
+              <label class="form-label">Transport Type *</label>
+              <select name="type" class="form-select" required>
+                {% for t in types %}
+                <option value="{{ t }}" {% if transport and transport.type == t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Operator Name *</label>
+              <input type="text" name="operator" class="form-control" value="{{ transport.operator if transport else '' }}" placeholder="Air India, KSRTC..." required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">From Location *</label>
+              <input type="text" name="from_loc" class="form-control" value="{{ transport.from_loc if transport else '' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">To Location *</label>
+              <input type="text" name="to_loc" class="form-control" value="{{ transport.to_loc if transport else '' }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Departure Time</label>
+              <input type="time" name="dep_time" class="form-control" value="{{ transport.dep_time if transport else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Arrival Time</label>
+              <input type="time" name="arr_time" class="form-control" value="{{ transport.arr_time if transport else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Ticket Price (₹) *</label>
+              <input type="number" step="0.01" name="price" class="form-control" value="{{ transport.price if transport else 0 }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Total Seats</label>
+              <input type="number" name="total_seats" class="form-control" value="{{ transport.total_seats if transport else 40 }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Available Seats</label>
+              <input type="number" name="available_seats" class="form-control" value="{{ transport.available_seats if transport else 40 }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Vehicle/Flight No.</label>
+              <input type="text" name="vehicle_no" class="form-control" value="{{ transport.vehicle_no if transport else '' }}">
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-top border-secondary d-flex justify-content-end gap-2">
+            <a href="{{ url_for('transports.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Transport</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Customer Profile{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('customers.index') }}" class="text-decoration-none text-muted">Customers</a> / {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-xl-4">
+    <div class="card-glass h-100">
+      <div class="card-glass-body text-center pt-5">
+        <div class="avatar-xs mx-auto mb-3" style="width:80px;height:80px;font-size:2rem">{{ customer.name[0] }}</div>
+        <h4 class="mb-1 fw-700">{{ customer.name }}</h4>
+        <p class="text-muted mono mb-3">{{ customer.id }}</p>
+        <div class="d-flex justify-content-center gap-2 mb-4">
+          <span class="badge-status badge-primary"><i class="fas fa-star me-1 text-warning"></i>{{ customer.loyalty_points }} Pts</span>
+          <span class="badge-status badge-success">{{ customer.get_total_bookings() }} Bookings</span>
+        </div>
+        <a href="{{ url_for('customers.edit', cid=customer.id) }}" class="btn btn-sm btn-outline-secondary w-100">Edit Profile</a>
+      </div>
+      <div class="card-glass-body border-top border-secondary">
+        <div class="d-flex flex-column gap-3">
+          <div><div class="text-muted" style="font-size:0.75rem">EMAIL</div><div>{{ customer.email }}</div></div>
+          <div><div class="text-muted" style="font-size:0.75rem">PHONE</div><div>{{ customer.phone }}</div></div>
+          <div><div class="text-muted" style="font-size:0.75rem">NATIONALITY</div><div>{{ customer.nationality }}</div></div>
+          <div><div class="text-muted" style="font-size:0.75rem">PASSPORT</div><div>{{ customer.passport or '—' }}</div></div>
+          <div><div class="text-muted" style="font-size:0.75rem">DOB</div><div>{{ customer.dob or '—' }}</div></div>
+          <div><div class="text-muted" style="font-size:0.75rem">ADDRESS</div><div>{{ customer.address or '—' }}</div></div>
+          <div><div class="text-muted" style="font-size:0.75rem">NOTES</div><div class="small">{{ customer.notes or 'None' }}</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-8">
+    <div class="card-glass h-100">
+      <div class="card-glass-header">
+        <h6 class="card-glass-title"><i class="fas fa-history me-2 text-primary"></i>Booking History</h6>
+      </div>
+      <div class="card-glass-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-borderless mb-0">
+            <thead>
+              <tr>
+                <th>Booking ID</th><th>Package</th><th>Date</th>
+                <th>Amount</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings %}
+              <tr>
+                <td class="mono">{{ b.id }}</td>
+                <td>{{ b.package.name if b.package else 'Custom Trip' }}</td>
+                <td>{{ b.travel_date }}</td>
+                <td class="fw-600">₹{{ "{:,.0f}".format(b.amount) }}</td>
+                <td><span class="badge-status badge-{{ b.status_color }}">{{ b.status }}</span></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-5">No bookings found for this customer.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

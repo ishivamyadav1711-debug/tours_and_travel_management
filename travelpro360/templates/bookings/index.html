@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block breadcrumb %}Bookings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Booking Management</h1>
+    <p class="page-subtitle">Track and update customer trips</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('bookings.add') }}" class="btn btn-primary btn-glow">
+      <i class="fas fa-plus me-2"></i>New Booking
+    </a>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('bookings.index') }}" class="search-filter-bar">
+  <div style="flex:1; min-width:250px;">
+    <input type="text" name="q" class="form-control" placeholder="Search by customer or booking ID..." value="{{ q }}">
+  </div>
+  <div style="width:200px;">
+    <select name="status" class="form-select">
+      <option value="">All Statuses</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Filter</button>
+  {% if q or status %}
+  <a href="{{ url_for('bookings.index') }}" class="btn btn-outline-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card-glass">
+  <div class="card-glass-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-borderless mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Customer</th>
+            <th>Package/Trip</th>
+            <th>Dates</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b, c, p in bookings.items %}
+          <tr>
+            <td class="mono fw-600">{{ b.id }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-xs">{{ c.name[0] }}</div>
+                <span>{{ c.name }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="fw-500">{{ p.name if p else 'Custom/None' }}</div>
+              <div class="text-muted" style="font-size:0.75rem"><i class="fas fa-users me-1"></i>{{ b.persons }} Person(s)</div>
+            </td>
+            <td>
+              <div><i class="fas fa-plane-departure text-muted me-1"></i>{{ b.travel_date }}</div>
+              {% if b.return_date %}<div><i class="fas fa-plane-arrival text-muted me-1"></i>{{ b.return_date }}</div>{% endif %}
+            </td>
+            <td class="fw-700 text-primary">₹{{ "{:,.0f}".format(b.amount) }}</td>
+            <td>
+              <div class="dropdown">
+                <button class="btn btn-xs dropdown-toggle badge-status badge-{{ b.status_color }}" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border:none">
+                  {{ b.status }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark shadow-sm" style="font-size:0.85rem">
+                  {% for s in statuses %}
+                  <li>
+                    <form action="{{ url_for('bookings.update_status', bid=b.id, new_status=s) }}" method="POST">
+                      <button type="submit" class="dropdown-item {% if b.status == s %}active{% endif %}">{{ s }}</button>
+                    </form>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </td>
+            <td class="text-end">
+              <form action="{{ url_for('bookings.delete', bid=b.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete booking?');">
+                <button type="submit" class="btn btn-xs btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No bookings found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if bookings.pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    <li class="page-item {{ 'disabled' if not bookings.has_prev else '' }}">
+      <a class="page-link" href="{{ url_for('bookings.index', page=bookings.prev_num, q=q, status=status) }}"><i class="fas fa-chevron-left"></i></a>
+    </li>
+    {% for p in range(1, bookings.pages + 1) %}
+      <li class="page-item {{ 'active' if p == bookings.page else '' }}">
+        <a class="page-link" href="{{ url_for('bookings.index', page=p, q=q, status=status) }}">{{ p }}</a>
+      </li>
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not bookings.has_next else '' }}">
+      <a class="page-link" href="{{ url_for('bookings.index', page=bookings.next_num, q=q, status=status) }}"><i class="fas fa-chevron-right"></i></a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
