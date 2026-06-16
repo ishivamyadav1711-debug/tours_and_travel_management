@@ -3,7 +3,7 @@
 {% block breadcrumb %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header animate-on-scroll fade-in-up">
   <div>
     <h1 class="page-title">Executive Dashboard</h1>
     <p class="page-subtitle">Real-time overview of your travel business performance</p>
@@ -18,9 +18,9 @@
   </div>
 </div>
 
-<div class="row g-4 mb-4">
+<div class="row g-4 mb-4 animate-on-scroll fade-in-up delay-100">
   <div class="col-xl-3 col-md-6">
-    <div class="stat-card stat-card-primary" onclick="location.href='{{ url_for('customers.index') }}'">
+    <div class="stat-card stat-card-primary animate-on-scroll scale-in" onclick="location.href='{{ url_for('customers.index') }}'">
       <div class="stat-card-icon"><i class="fas fa-users"></i></div>
       <div class="stat-card-body">
         <div class="stat-number" data-count="{{ total_customers }}">0</div>
@@ -31,7 +31,7 @@
     </div>
   </div>
   <div class="col-xl-3 col-md-6">
-    <div class="stat-card stat-card-success" onclick="location.href='{{ url_for('packages.index') }}'">
+    <div class="stat-card stat-card-success animate-on-scroll scale-in delay-100" onclick="location.href='{{ url_for('packages.index') }}'">
       <div class="stat-card-icon"><i class="fas fa-map-marked-alt"></i></div>
       <div class="stat-card-body">
         <div class="stat-number" data-count="{{ total_packages }}">0</div>
@@ -42,7 +42,7 @@
     </div>
   </div>
   <div class="col-xl-3 col-md-6">
-    <div class="stat-card stat-card-warning" onclick="location.href='{{ url_for('bookings.index') }}'">
+    <div class="stat-card stat-card-warning animate-on-scroll scale-in delay-200" onclick="location.href='{{ url_for('bookings.index') }}'">
       <div class="stat-card-icon"><i class="fas fa-calendar-check"></i></div>
       <div class="stat-card-body">
         <div class="stat-number" data-count="{{ total_bookings }}">0</div>
@@ -53,7 +53,7 @@
     </div>
   </div>
   <div class="col-xl-3 col-md-6">
-    <div class="stat-card stat-card-info" onclick="location.href='{{ url_for('payments.index') }}'">
+    <div class="stat-card stat-card-info animate-on-scroll scale-in delay-300" onclick="location.href='{{ url_for('payments.index') }}'">
       <div class="stat-card-icon"><i class="fas fa-rupee-sign"></i></div>
       <div class="stat-card-body">
         <div class="stat-number">₹{{ "{:,.0f}".format(total_revenue) }}</div>
@@ -66,7 +66,7 @@
 </div>
 
 
-<div class="row g-4 mb-4">
+<div class="row g-4 mb-4 animate-on-scroll fade-in-up delay-200">
   <!-- Customers -->
   <div class="col-xl-3 col-md-6">
     <div class="mini-stat bg-card border-primary h-100">
@@ -97,7 +97,7 @@
   </div>
 </div>
 
-<div class="row g-4 mb-4">
+<div class="row g-4 mb-4 animate-on-scroll fade-in-up delay-300">
   <div class="col-xl-12">
     <div class="card-glass">
       <div class="card-glass-header">
@@ -113,7 +113,7 @@
   </div>
 </div>
 
-<div class="row g-4 mb-4">
+<div class="row g-4 mb-4 animate-on-scroll fade-in-up delay-400">
   <div class="col-xl-6">
     <div class="card-glass h-100">
       <div class="card-glass-header">
@@ -136,7 +136,7 @@
   </div>
 </div>
 
-<div class="row g-4">
+<div class="row g-4 animate-on-scroll fade-in-up delay-400">
   <div class="col-xl-8">
     <div class="card-glass">
       <div class="card-glass-header">
